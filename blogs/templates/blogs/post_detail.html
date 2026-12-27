@@ -1,0 +1,62 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{{ post.title }} — {{ site_profile.name }}'s Notebook{% endblock %}
+{% block meta_description %}{{ post.text|striptags|truncatewords:28 }}{% endblock %}
+{% block body_class %}page-post{% endblock %}
+
+{% block content %}
+<article class="post-page">
+    <header class="post-hero">
+        <div class="container post-hero__inner">
+            <div class="post-hero__topline">
+                <a class="back-link" href="{% url 'home' %}#journal"><span aria-hidden="true">←</span> All posts</a>
+                <span>Journal · {{ post.date_added|date:"Y" }}</span>
+            </div>
+
+            <h1 class="post-hero__title">{{ post.title }}</h1>
+
+            <div class="post-hero__meta">
+                <div class="post-hero__author">
+                    <span class="avatar avatar--small" aria-hidden="true">{{ post.author_name|slice:":1"|upper }}</span>
+                    <span class="post-hero__author-name">{{ post.author_name }}</span>
+                </div>
+                <span class="meta-dot" aria-hidden="true"></span>
+                <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"F j, Y" }}</time>
+                <span class="meta-dot" aria-hidden="true"></span>
+                <span>{{ post.reading_time }} min read</span>
+
+                {% if user.is_authenticated %}
+                    <div class="post-hero__actions">
+                        {% if user == post.owner %}
+                            <a class="btn btn--ghost btn--small" href="{% url 'post_edit' post.pk %}">Edit post</a>
+                        {% else %}
+                            <span class="owner-note">Only the author can edit this entry.</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="post-body-wrap">
+        <div class="container">
+            <div class="post-body">
+                {{ post.text|linebreaks }}
+            </div>
+
+            <footer class="post-end">
+                <div>
+                    <p class="eyebrow">Written by</p>
+                    <p class="post-end__author">{{ post.author_name }}</p>
+                </div>
+                <div class="post-end__actions">
+                    {% if user == post.owner %}
+                        <a href="{% url 'post_edit' post.pk %}">Edit this post</a>
+                    {% endif %}
+                    <a href="{% url 'home' %}#journal">Back to all posts <span aria-hidden="true">→</span></a>
+                </div>
+            </footer>
+        </div>
+    </div>
+</article>
+{% endblock %}

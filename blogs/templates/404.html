@@ -1,0 +1,17 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}Page not found — {{ site_profile.name }}'s Notebook{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+<section class="error-page" aria-labelledby="error-title">
+    <div class="container error-page__inner">
+        <p class="error-page__code">404 · Lost in the margins</p>
+        <h1 id="error-title">This page wandered off.</h1>
+        <p class="error-page__note">The link may be old, or the page may have moved. The journal is still right where you left it.</p>
+        <div class="error-page__actions">
+            <a class="btn btn--primary" href="{% url 'home' %}#journal">Back to the journal</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{% if object %}Edit post{% else %}New post{% endif %} — {{ site_profile.name }}'s Notebook{% endblock %}
+{% block meta_description %}{% if object %}Edit “{{ object.title }}”.{% else %}Write a new post for {{ site_profile.name }}'s notebook.{% endif %}{% endblock %}
+{% block body_class %}page-editor{% endblock %}
+
+{% block content %}
+<section class="editor" aria-labelledby="editor-title">
+    <div class="container editor__grid">
+        <div class="editor__intro">
+            <a class="back-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'home' %}#journal{% endif %}">
+                <span aria-hidden="true">←</span> {% if object %}Back to post{% else %}Back to journal{% endif %}
+            </a>
+            <p class="eyebrow">{% if object %}Edit entry{% else %}New entry{% endif %}</p>
+            <h1 id="editor-title">{% if object %}Refine your post.{% else %}Start a new entry.{% endif %}</h1>
+            <p class="editor__lede">
+                {% if object %}
+                    Change the title or the story, then save. This updates the same post — a new one is never created.
+                {% else %}
+                    Write it down, give it a title, and share it with the world. It goes live the moment you publish.
+                {% endif %}
+            </p>
+            <ul class="editor__notes">
+                <li>Plain text is perfect. Leave a blank line between paragraphs.</li>
+                <li>{% if object %}This entry belongs to you, and only you can change it.{% else %}The post will belong to {{ user.get_full_name|default:user.username }}.{% endif %}</li>
+                <li>{% if object %}Your original date stays the same.{% else %}The date is recorded automatically.{% endif %}</li>
+            </ul>
+        </div>
+
+        <div class="editor__panel">
+            <form class="post-form" method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert" role="alert">{{ form.non_field_errors|striptags }}</div>
+                {% endif %}
+
+                <div class="field{% if form.title.errors %} field--invalid{% endif %}">
+                    <div class="field__head">
+                        <label for="{{ form.title.id_for_label }}">Title</label>
+                        <span class="field__hint">A clear, honest headline.</span>
+                    </div>
+                    {{ form.title }}
+                    {% for error in form.title.errors %}
+                        <p class="field__error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="field{% if form.text.errors %} field--invalid{% endif %}">
+                    <div class="field__head">
+                        <label for="{{ form.text.id_for_label }}">Story</label>
+                        <span class="field__hint">Plain text. Blank lines become paragraphs.</span>
+                    </div>
+                    {{ form.text }}
+                    {% for error in form.text.errors %}
+                        <p class="field__error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="post-form__actions">
+                    <button class="btn btn--primary" type="submit">
+                        {% if object %}Save changes{% else %}Publish post{% endif %}
+                        <span aria-hidden="true">→</span>
+                    </button>
+                    <a class="btn btn--ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'home' %}#journal{% endif %}">Cancel</a>
+                </div>
+
+                <p class="post-form__meta">
+                    {% if object %}
+                        Only you can edit this post. Saving keeps its original place in the journal.
+                    {% else %}
+                        Published as {{ user.get_full_name|default:user.username }}. Anyone, signed in or not, will be able to read it.
+                    {% endif %}
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

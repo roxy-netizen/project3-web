@@ -1,0 +1,133 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{{ site_profile.name }}'s Notebook — notes on code, design & learning{% endblock %}
+{% block meta_description %}{{ site_profile.intro }}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+        <div class="hero__copy">
+            <p class="eyebrow hero__eyebrow reveal">
+                <span class="eyebrow__line" aria-hidden="true"></span>{{ site_profile.eyebrow }}
+            </p>
+            <h1 id="hero-title" class="reveal reveal--1">
+                {{ site_profile.headline }}
+                <em>{{ site_profile.headline_accent }}</em>
+            </h1>
+            <p class="hero__lede reveal reveal--2">{{ site_profile.intro }}</p>
+            <div class="hero__actions reveal reveal--3">
+                <a class="btn btn--primary" href="#journal">Read the journal <span aria-hidden="true">→</span></a>
+                <a class="btn btn--ghost" href="#about">About me</a>
+            </div>
+            <p class="hero__note reveal reveal--3">Free to read. No account needed.</p>
+        </div>
+
+        <aside class="hero__aside reveal reveal--2" aria-label="About the author">
+            <div class="author-card">
+                <div class="author-card__top">
+                    <span>The author</span>
+                    <span>No. 01</span>
+                </div>
+
+                <div class="author-card__identity">
+                    <div class="author-card__avatar" aria-hidden="true">{{ site_profile.initial }}</div>
+                    <div>
+                        <p class="author-card__name">{{ site_profile.name }}</p>
+                        <p class="author-card__role">{{ site_profile.role }}</p>
+                    </div>
+                </div>
+
+                <dl class="author-card__details">
+                    <div>
+                        <dt>Writes about</dt>
+                        <dd>Django, design &amp; learning in public</dd>
+                    </div>
+                    <div>
+                        <dt>Based</dt>
+                        <dd>{{ site_profile.location }}</dd>
+                    </div>
+                </dl>
+
+                <div class="author-card__footer">
+                    <span>Est. 2026</span>
+                    <span class="author-card__stamp">still learning</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="journal" id="journal" aria-labelledby="journal-title">
+    <div class="container">
+        <header class="section-head">
+            <div>
+                <p class="eyebrow">The journal</p>
+                <h2 id="journal-title">Latest writing</h2>
+            </div>
+            <p class="section-head__note">
+                {% if posts %}
+                    {{ posts|length }} post{{ posts|length|pluralize }}, newest first. Every post is public and free to read.
+                {% else %}
+                    A blank page, for now. The first entry is on its way.
+                {% endif %}
+            </p>
+        </header>
+
+        {% if posts %}
+            <div class="post-grid">
+                {% for post in posts %}
+                    <article class="post-card{% if forloop.first %} post-card--lead{% endif %}">
+                        <a class="post-card__link" href="{{ post.get_absolute_url }}">
+                            <div class="post-card__top">
+                                <span class="post-card__index">{{ forloop.counter|stringformat:"02d" }}</span>
+                                <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"M j, Y" }}</time>
+                            </div>
+
+                            <div class="post-card__content">
+                                <p class="post-card__kicker">{% if forloop.first %}Latest post{% else %}From the journal{% endif %}</p>
+                                <h3>{{ post.title }}</h3>
+                                <p class="post-card__excerpt">{{ post.text|truncatewords:30 }}</p>
+                            </div>
+
+                            <div class="post-card__footer">
+                                <span class="post-card__byline">By {{ post.author_name }}</span>
+                                <span class="post-card__more">{{ post.reading_time }} min read <span class="post-card__arrow" aria-hidden="true">→</span></span>
+                            </div>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <svg class="empty-state__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <h3>Nothing published yet.</h3>
+                <p>The first entry will appear here as soon as it is written.</p>
+                {% if user.is_authenticated %}
+                    <a class="btn btn--primary" href="{% url 'post_new' %}">Write the first post <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+    <div class="container about__grid">
+        <div class="about__lead">
+            <p class="eyebrow">About this space</p>
+            <h2 id="about-title">A small corner of the internet for things worth remembering.</h2>
+        </div>
+        <div class="about__body">
+            <p>{{ site_profile.bio }}</p>
+            <p class="about__note">No account is needed to read. To publish or edit, sign in — and every entry can only be changed by the person who wrote it.</p>
+            <ul class="topics" aria-label="Topics I write about">
+                {% for topic in site_profile.topics %}
+                    <li>{{ topic }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

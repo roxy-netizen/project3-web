@@ -1,0 +1,68 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}Sign in — {{ site_profile.name }}'s Notebook{% endblock %}
+{% block meta_description %}Sign in to write and edit posts in {{ site_profile.name }}'s notebook.{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-page" aria-labelledby="login-title">
+    <div class="container auth__grid">
+        <div class="auth__art" aria-hidden="true">
+            <div class="auth__art-top">
+                <svg class="auth__star" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2 4.2 19.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+                </svg>
+                <span>Members' entrance</span>
+            </div>
+            <div class="auth__art-copy">
+                <p class="auth__art-kicker">The writing room</p>
+                <p class="auth__art-title">Pick up where you left off.</p>
+                <p>Sign in to publish new posts and edit the ones you wrote.</p>
+            </div>
+        </div>
+
+        <div class="auth__panel">
+            <a class="back-link" href="{% url 'home' %}#journal"><span aria-hidden="true">←</span> Back to the journal</a>
+            <p class="eyebrow">Welcome back</p>
+            <h1 id="login-title">Sign in to your account.</h1>
+            <p class="auth__lede">Use your username and password to continue.</p>
+
+            {% if form.non_field_errors %}
+                <div class="form-alert" role="alert">That username and password did not match. Please try again.</div>
+            {% endif %}
+
+            <form class="auth-form" method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="field{% if form.username.errors %} field--invalid{% endif %}">
+                    <div class="field__head">
+                        <label for="{{ form.username.id_for_label }}">Username</label>
+                    </div>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}
+                        <p class="field__error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="field{% if form.password.errors %} field--invalid{% endif %}">
+                    <div class="field__head">
+                        <label for="{{ form.password.id_for_label }}">Password</label>
+                    </div>
+                    {{ form.password }}
+                    {% for error in form.password.errors %}
+                        <p class="field__error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn--primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p class="auth__note">Accounts are created by the site owner. No account? <a href="{% url 'home' %}#journal">Read the journal instead</a> — it is open to everyone.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

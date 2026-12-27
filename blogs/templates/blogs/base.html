@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site_profile.name }}'s Notebook{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_profile.intro }}{% endblock %}">
+    <meta name="theme-color" content="#f2ecdf">
+    <link rel="icon" type="image/svg+xml" href="{% static 'blogs/favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'blogs/css/site.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+        <div class="container nav">
+            <a class="brand" href="{% url 'home' %}" aria-label="{{ site_profile.name }}'s notebook — home">
+                <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="2.1" fill="currentColor"/>
+                </svg>
+                <span class="brand__word">{{ site_profile.name|lower }}</span><span class="brand__dot">.</span>
+            </a>
+
+            <nav class="nav__links" aria-label="Primary">
+                <a href="{% url 'home' %}#journal">Journal</a>
+                <a href="{% url 'home' %}#about">About</a>
+            </nav>
+
+            <div class="nav__account">
+                {% if user.is_authenticated %}
+                    <span class="nav__user" title="Signed in as {{ user.username }}">@{{ user.username }}</span>
+                    <a class="btn btn--primary btn--small" href="{% url 'post_new' %}">Write <span aria-hidden="true">+</span></a>
+                    <form class="nav__logout" action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button class="link-button" type="submit">Sign out</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn--ghost btn--small" href="{% url 'login' %}">Sign in <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="flash-stack" aria-live="polite" aria-atomic="false">
+            {% for message in messages %}
+                <div class="flash flash--{{ message.tags }}" role="status">
+                    <span class="flash__dot" aria-hidden="true"></span>
+                    <p class="flash__text">{{ message }}</p>
+                    <button class="flash__close" type="button" aria-label="Dismiss notification">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer__grid">
+                <div class="footer__brand">
+                    <a class="brand" href="{% url 'home' %}" aria-label="{{ site_profile.name }}'s notebook — home">
+                        <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="12" cy="12" r="2.1" fill="currentColor"/>
+                        </svg>
+                        <span class="brand__word">{{ site_profile.name|lower }}</span><span class="brand__dot">.</span>
+                    </a>
+                    <p>A personal notebook by {{ site_profile.name }}. Built with Django, curiosity, and a little stubbornness.</p>
+                </div>
+
+                <div class="footer__col">
+                    <p class="footer__label">Explore</p>
+                    <a href="{% url 'home' %}#journal">Journal</a>
+                    <a href="{% url 'home' %}#about">About</a>
+                </div>
+
+                <div class="footer__col">
+                    <p class="footer__label">Account</p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'post_new' %}">Write a post</a>
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button class="link-button footer__link-button" type="submit">Sign out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}">Sign in</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="footer__bottom">
+                <span>© {% now "Y" %} {{ site_profile.name }}. Written and built with care.</span>
+                <span>Made with Django</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'blogs/js/site.js' %}" defer></script>
+</body>
+</html>
